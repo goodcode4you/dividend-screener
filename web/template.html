@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dividenden-Screener</title>
+<meta name="claude:search" content="Dividendenwachstums-Screener nach festen Regeln: Aktien werden in Tier A, Tier B, Borderline und Fail eingeteilt, mit FCF-Payout, EV/FCF, OCF/Schulden, Dividendenwachstum und Quellensteuer-Rating für die Schweiz. Man filtert die Liste, öffnet Details pro Aktie und pflegt eine Watchlist. Schlichtes Layout in Weiss, Schwarz und Signalgelb, wie ein Aktien-Screener.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f1f1ee);--mute:light-dark(#5d5d58,#a9a9a3);--plane:light-dark(#d8d8d4,#2b2b29);--line:light-dark(#cfcfca,#3a3a37);--acc:#ffe600;--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:0 16px 48px}
+header{background:var(--plane)}
+header .in{max-width:1240px;margin:0 auto;padding:22px 16px 18px}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0 0 6px;font-weight:700}
+h2{font-size:22px;margin:32px 0 10px}
+.sub{color:var(--mute);font-size:14px;margin:0}
+.src{font-size:13px;color:var(--mute);margin:10px 0 0}
+.bars{display:flex;height:44px;margin:18px 0 6px;border:1px solid var(--ink)}
+.bars button{border:0;border-right:1px solid var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0 6px;white-space:nowrap;overflow:hidden;color:#111}
+.bars button:last-child{border-right:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}
+.g-A{background:var(--acc)}.g-B{background:#fff27a}.g-Bd{background:#c9c9c3}.g-R{background:#e8e8e4}.g-F{background:#f6f6f4}
+:root[data-theme=dark] .g-F,:root:not([data-theme=light]) .g-F{}
+.dot{display:inline-block;width:11px;height:11px;border:1px solid #111;margin-right:5px;vertical-align:-1px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px;align-items:center}
+input[type=search],input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);min-height:44px;flex:1 1 180px}
+select{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);min-height:44px}
+button.b,a.b{font:inherit;font-weight:700;padding:10px 16px;min-height:44px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.l{font:inherit;padding:6px 10px;min-height:36px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grp{margin-top:26px}
+.grp h3{font-size:18px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.row{border-top:1px solid var(--line)}
+.row>button{all:unset;display:grid;grid-template-columns:minmax(0,1.3fr) repeat(4,minmax(0,1fr));gap:8px;width:100%;padding:12px 2px;cursor:pointer;align-items:baseline}
+.row>button:focus-visible{outline:3px solid var(--acc)}
+.tk{font-weight:700}.nm{display:block;font-size:13px;color:var(--mute);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k{display:block;font-size:12px;color:var(--mute)}
+.v{font-variant-numeric:tabular-nums;font-weight:500}
+.tag{font-size:12px;border:1px solid var(--line);padding:1px 6px;margin-left:4px;font-weight:500;white-space:nowrap}
+.unv{background:var(--bad);color:#fff;border:0;margin:0}
+.det{display:none;padding:4px 2px 16px}
+.row.open .det{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 16px;margin:6px 0 12px}
+.checks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.ck{font-size:13px;padding:3px 8px;border:1px solid var(--line)}
+.ck.ok{border-color:var(--ink)}.ck.no{border-color:var(--bad);color:var(--bad)}.ck.nr{background:var(--acc);color:#111;border-color:#111}
+.cav{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}
+.wl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ink);padding:4px 4px 4px 10px;font-weight:700}
+.chip button{all:unset;cursor:pointer;width:28px;height:28px;text-align:center;line-height:28px}
+.chip button:focus-visible{outline:3px solid var(--acc)}
+.note{font-size:14px;color:var(--mute)}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details p,details li{font-size:15px}
+.empty{color:var(--mute);padding:12px 0}
+.st{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.age{font-size:12px;padding:1px 6px;margin-right:4px;font-weight:700;white-space:nowrap}
+.age.a0{background:var(--acc);color:#111}.age.a1{border:1px solid var(--ink)}.age.a2{background:var(--bad);color:#fff}
+.prov{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:14px}
+.prov th,.prov td{text-align:left;padding:6px 8px 6px 0;border-top:1px solid var(--line);vertical-align:top}
+.prov th{font-size:12px;color:var(--mute);font-weight:500}
+.prov a{color:inherit}
+h4{font-size:15px;margin:14px 0 2px}
+@media(max-width:600px){.row>button{grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr))}.hm{display:none}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>Dividenden-Screener</h1>
+<p class="sub" id="meta">Regeln v4 · Stand wird geladen</p>
+<div class="bars" id="bars"></div>
+<div class="legend" id="legend"></div>
+<p class="src">Stand der Zahlen: <span class="age a0">aktuell</span> bis 4½ Monate · <span class="age a1">älter</span> bis 9 Monate · <span class="age a2">veraltet</span> älter. Tippe auf eine Aktie für Quelle und Link pro Kennzahl.</p>
+<p class="src" id="src"></p>
+</div></header>
+<main>
+<div class="ctrl">
+<input type="search" id="q" placeholder="Ticker oder Name suchen" aria-label="Suche">
+<select id="fw" aria-label="Quellensteuer-Rating"><option value="">Alle WHT-Ratings</option><option>A</option><option>B</option><option>C</option><option>D</option></select>
+<select id="fs" aria-label="Quelle"><option value="">Alle Quellen</option><option value="[EDGAR]">Nur EDGAR</option><option value="[Official]">Nur Geschäftsberichte</option><option value="[Web]">Nur Web (UNVERIFIED)</option></select>
+<select id="fa" aria-label="Stand"><option value="">Jeder Stand</option><option value="0">Nur aktuell</option><option value="2">Nur veraltet</option></select>
+</div>
+<div id="list"></div>
+
+<h2>Watchlist</h2>
+<p class="note" id="sheet" hidden></p>
+<p class="note">Diese Ticker werden bei der nächsten Aktualisierung gescreent. Yahoo-Schreibweise, z.B. KO, NESN.SW, ULVR.L, NOVO-B.CO.</p>
+<form class="ctrl" id="wf"><input type="text" id="wt" placeholder="Ticker hinzufügen, mehrere mit Komma" aria-label="Ticker hinzufügen" autocapitalize="characters"><button class="b" type="submit">Hinzufügen</button></form>
+<div class="wl" id="wl"></div>
+<p class="note" id="wls"></p>
+
+<details><summary>Regeln (Kurzfassung v4)</summary>
+<ul>
+<li><b>Tier A</b>: Rendite &gt; 2% (oder inkl. Netto-Rückkäufe), ≥ 5 Erhöhungen in Folge, 5J-Dividenden-CAGR ≥ 3%.</li>
+<li><b>Tier B</b>: Rendite 1–2%, ≥ 10 Erhöhungen, CAGR ≥ 7% und letzte Erhöhung ≥ 5%, Rendite × (1+CAGR)^5 ≥ 2%, FCF-Payout &lt; 60%, FCF/Aktie-CAGR ≥ 5%.</li>
+<li><b>Beide</b>: FCF-Payout &lt; 100% (ideal &lt; 75%), EV/FCF &lt; 34, OCF/Schulden inkl. Leasing &gt; 0.1, keine Kürzung in 5 Jahren.</li>
+<li>Banken/Versicherer: Payout ≤ 60% vom Gewinn, CET1/Solvenz manuell. REITs: Payout vom OCF, Netto-Schulden/EBITDA. Fonds: nur Ausschüttungshistorie.</li>
+<li><b>Borderline</b>: eine Kennzahl liegt innerhalb ~10% der Grenze, oder Daten nur aus Web-Quellen (UNVERIFIED zählt nie als sauberer Pass).</li>
+<li>Quellensteuer-Rating A–D für Schweizer Wohnsitz ist Information, kein Filter. Bei C/D steht die Netto-Rendite ohne Rückforderung daneben.</li>
+</ul></details>
+<details><summary>Quellen und Grenzen</summary>
+<p>US-Titel: Cashflow, Capex, Dividenden, Schulden inkl. Leasing und Cash direkt aus SEC EDGAR (XBRL). TTM = letzter 10-K + YTD 10-Q − Vorjahres-YTD. Dividende pro Aktie je Geschäftsjahr aus den 10-K, split-bereinigt; EDGAR-Daten reichen bis ca. 2009, darum „≥n“ bei langen Serien.</p>
+<p>Auslandsfirmen mit US-Zweitlisting (z.B. Novartis, Unilever, SAP, Novo Nordisk): Zahlen aus deren SEC-Jahresbericht 20-F [EDGAR], Kurs und Dividende von der Heimatbörse. Nur jährlich, also weniger aktuell.</p>
+<p>Schweizer Titel ohne SEC-Bericht (Nestlé, Roche): Kennzahlen aus den offiziellen Geschäfts- und Halbjahresberichten übernommen [Official], Quellen-Links in den Details. Werden nach jedem Bericht nachgeführt.</p>
+<p>Alle übrigen Nicht-US-Titel: Yahoo Finance (weniger zuverlässig als EDGAR), mit ~ markiert und immer UNVERIFIED. Kurse, Dividendenzahlungen, Splits und Wechselkurse: Yahoo Finance mit Datum. Hinweise in den Details sind auf Englisch, so wie das Skript sie schreibt.</p>
+<p>Keine Anlageberatung. Vor einem Kauf die Berichte selbst prüfen.</p>
+</details>
+</main>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G=[['Pass Tier A','g-A','Pass Tier A'],['Pass Tier B','g-B','Pass Tier B'],['Borderline','g-Bd','Borderline'],['Pass ratios but fail dividend rule','g-R','Kennzahlen ok, Dividendenregel verfehlt'],['Fail','g-F','Fail']];
+const KIND={company:'Unternehmen',bank:'Bank',insurer:'Versicherer',reit:'REIT',fund:'Fonds/ETF'};
+const web=r=>r.source==='[Web]'?'~':'';
+const today=new Date(D.date+'T12:00');
+const fmtD=s=>{if(!s)return'';const d=new Date(String(s).slice(0,10)+'T12:00');return isNaN(d)?String(s):d.toLocaleDateString('de-CH')};
+const age=s=>{if(!s)return null;const d=new Date(String(s).slice(0,10)+'T12:00');return isNaN(d)?null:Math.round((today-d)/864e5)};
+const ageTag=r=>{const a=age(r.data_date);if(a==null)return'';const c=a<=135?'a0':a<=270?'a1':'a2',t=a<=135?'aktuell':a<=270?'älter':'veraltet';return `<span class="age ${c}">${t}</span>`};
+const srcShort=r=>{const p=(r.prov||[])[0];return p?p.source.replace(/ \(Level.*$/,''):r.source};
+const safe=u=>/^https:\/\//.test(u||'')?u:'';
+const pc=(x,d=1)=>x==null?'n/a':(x*100).toFixed(d)+'%';
+const nu=(x,d=1)=>x==null?'n/a':(typeof x==='string'?x:x.toFixed(d));
+let gsel='';
+const rows=D.rows.filter(r=>!r.error);
+const errs=D.rows.filter(r=>r.error);
+$('meta').textContent=`Regeln v4 · Stand ${new Date(D.date+'T12:00').toLocaleDateString('de-CH')} · ${rows.length} Aktien`;
+$('src').textContent=D.sources;
+function bars(){
+ const n=rows.length||1;
+ $('bars').innerHTML=G.map(([g,c,l])=>{const k=rows.filter(r=>r.group===g).length;return k?`<button class="${c}" style="flex:${k}" data-g="${esc(g)}" aria-pressed="${gsel===g}" title="${esc(l)}">${k}</button>`:''}).join('');
+ $('legend').innerHTML=G.map(([g,c,l])=>`<span><i class="dot ${c}"></i>${esc(l)}</span>`).join('');
+}
+function row(r){
+ const y=pc(r.yld)+(r.net_yield!=null?` <span class="k">netto ${pc(r.net_yield)}</span>`:'')+(r.shy!=null&&r.yld!=null&&r.shy-r.yld>0.001?` <span class="k">+ Rückkäufe ${pc(r.shy-r.yld)}</span>`:'');
+ const raises=r.raises==null?'n/a':(r.raises_capped?'≥':'')+r.raises;
+ const ck=(r.checks||[]).map(c=>`<span class="ck ${c.ok===false?(c.near?'nr':'no'):c.ok?'ok':''}">${c.ok===false?'✗':c.ok?'✓':'?'} ${esc(c.code)}${c.near?' · knapp':''}</span>`).join('');
+ const f=[['Rendite',pc(r.yld)],['inkl. Rückkäufe',pc(r.shy)],['FCF-Payout',web(r)+pc(r.payout,0)],['EV/FCF',web(r)+nu(r.ev_fcf)],['OCF/Schulden',web(r)+nu(r.ocf_debt,2)],['5J Div.-CAGR',web(r)+pc(r.div_cagr5)],['Letzte Erhöhung',pc(r.last_raise)],['Erhöhungen in Folge',raises],['FCF/Aktie CAGR',pc(r.fcfps_cagr)],['ROA',pc(r.roa)],['Momentum',pc(r.momentum)],['Kurs',r.price==null?'n/a':r.price.toFixed(2)+' '+r.price_ccy+' ('+r.price_date+')'],['Daten bis',r.data_date||'n/a'],['Typ',KIND[r.kind]||r.kind]];
+ return `<div class="row"><button aria-expanded="false"><span><span class="tk">${esc(r.ticker)}</span><span class="tag">${esc(r.wht)}</span><span class="nm">${r.unverified?'<span class="tag unv">UNVERIFIED</span> ':''}${esc(r.name)} · ${esc(r.country)}</span><span class="st">${ageTag(r)}${esc(srcShort(r))} · Zahlen bis ${esc(fmtD(r.data_date)||'n/a')} · Kurs ${esc(fmtD(r.price_date))}</span></span>
+ <span><span class="k">Rendite</span><span class="v">${y}</span></span>
+ <span><span class="k">FCF-Payout</span><span class="v">${web(r)}${pc(r.payout,0)}</span></span>
+ <span class="hm"><span class="k">EV/FCF</span><span class="v">${web(r)}${nu(r.ev_fcf)}</span></span>
+ <span class="hm"><span class="k">Div.-CAGR · Serie</span><span class="v">${web(r)}${pc(r.div_cagr5)} · ${raises}</span></span></button>
+ <div class="det"><div class="grid">${f.map(([k,v])=>`<div><span class="k">${k}</span><span class="v">${esc(v)}</span></div>`).join('')}</div>
+ <h4>Herkunft der Zahlen</h4><div class="scroll"><table class="prov"><thead><tr><th>Was</th><th>Quelle</th><th>Dokument / Stand</th></tr></thead><tbody>${(r.prov||[]).map(p=>`<tr><td>${esc(p.what)}</td><td>${safe(p.url)?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.source)}</a>`:esc(p.source)}</td><td>${esc(p.doc)}</td></tr>`).join('')}</tbody></table></div>
+ <h4>Prüfungen</h4><div class="checks">${ck}</div><h4>Hinweise</h4><ul class="cav">${(r.caveats||[]).map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div></div>`;
+}
+function list(){
+ const q=$('q').value.trim().toLowerCase(),w=$('fw').value,s=$('fs').value;
+ const f=rows.filter(r=>(!q||(r.ticker+' '+r.name).toLowerCase().includes(q))&&(!w||r.wht===w)&&(!s||r.source===s)&&(!gsel||r.group===gsel)&&(!$('fa').value||(()=>{const a=age(r.data_date);const k=a==null?2:a<=135?0:a<=270?1:2;return String(k)===$('fa').value})()));
+ let h=G.map(([g,c,l])=>{const a=f.filter(r=>r.group===g).sort((a,b)=>(b.yld||0)-(a.yld||0));return a.length?`<section class="grp"><h3><i class="dot ${c}"></i>${esc(l)} (${a.length})</h3>${a.map(row).join('')}</section>`:''}).join('');
+ if(!f.length)h='<p class="empty">Keine Aktie passt zu diesem Filter.</p>';
+ if(errs.length&&!gsel)h+=`<section class="grp"><h3>Nicht gescreent</h3>${errs.map(r=>`<p class="note"><b>${esc(r.ticker)}</b>: ${esc(r.error)}</p>`).join('')}</section>`;
+ $('list').innerHTML=h;
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('.row>button');if(!b)return;const r=b.parentElement;r.classList.toggle('open');b.setAttribute('aria-expanded',r.classList.contains('open'))});
+$('bars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gsel=gsel===b.dataset.g?'':b.dataset.g;bars();list()});
+['q','fw','fs','fa'].forEach(i=>$(i).addEventListener('input',list));
+addEventListener('claude:export',e=>e.detail.setRows('#list',rows.map(r=>({Aktie:r.ticker,Name:r.name,Land:r.country,WHT:r.wht,Gruppe:r.group,Tier:r.tier,Rendite:pc(r.yld),'FCF-Payout':pc(r.payout,0),'EV/FCF':nu(r.ev_fcf),'OCF/Schulden':nu(r.ocf_debt,2),'5J CAGR':pc(r.div_cagr5),Erhöhungen:r.raises,Quelle:r.source,Hinweise:(r.caveats||[]).join('; ')}))));
+bars();list();
+
+// watchlist (shared db doc watchlist/main {tickers:[...]})
+let db=null,wl=null;
+const norm=t=>t.trim().toUpperCase().replace(/\s+/g,'');
+function drawWl(){
+ const t=wl||D.rows.map(r=>r.ticker);
+ $('wl').innerHTML=t.map(x=>`<span class="chip">${esc(x)}<button data-t="${esc(x)}" aria-label="${esc(x)} entfernen">✕</button></span>`).join('')||'<span class="note">Leer</span>';
+}
+if(D.sheet_url){
+ const p=$('sheet');p.hidden=false;
+ p.innerHTML=`<a class="b" style="display:inline-block;padding:10px 16px;text-decoration:none" href="${esc(D.sheet_url)}" target="_blank" rel="noopener">Watchlist im Google Sheet bearbeiten</a> &nbsp;Ein Ticker pro Zeile in Spalte A. Wird jeden Morgen übernommen. · <a href="latest.csv">CSV</a> · <a href="latest.md">Bericht</a>`;
+ $('wf').style.display='none';
+ $('wl').innerHTML=D.rows.map(r=>`<span class="chip" style="padding-right:10px">${esc(r.ticker)}</span>`).join('');
+ $('wls').textContent=`${D.rows.length} Ticker beim letzten Lauf`;
+}else{
+drawWl();
+$('wls').textContent='Watchlist wird geladen …';
+const tm=setTimeout(()=>{if(wl===null)$('wls').textContent='Watchlist gerade nicht erreichbar; angezeigt sind die zuletzt gescreenten Ticker.'},10000);
+(async()=>{
+ db=await window.claude?.use?.('db');
+ if(!db){clearTimeout(tm);$('wls').textContent='Watchlist-Speicher hier nicht verfügbar. Schick mir neue Ticker einfach im Chat.';return}
+ db.doc('watchlist/main').onSnapshot(s=>{clearTimeout(tm);if(s.exists){wl=[...(s.data().tickers||[])]}else if(!s.metadata?.fromCache){wl=D.rows.map(r=>r.ticker)}$('wls').textContent=wl?`${wl.length} Ticker · nächste Aktualisierung täglich am Morgen`:'';drawWl()},err=>{clearTimeout(tm);$('wls').textContent='Watchlist konnte nicht geladen werden.'});
+})();
+}
+let busy=false;
+async function save(next){
+ if(!db||wl===null||busy){$('wls').textContent='Watchlist noch nicht bereit, bitte gleich nochmal.';return}
+ busy=true;try{await db.doc('watchlist/main').set({tickers:next,updated:new Date().toISOString()});wl=next;drawWl();$('wls').textContent=`Gespeichert · ${next.length} Ticker`}catch(e){$('wls').textContent='Speichern fehlgeschlagen: '+(e.message||e)}busy=false;
+}
+$('wf').addEventListener('submit',e=>{e.preventDefault();const add=$('wt').value.split(/[,;\s]+/).map(norm).filter(x=>/^[A-Z0-9][A-Z0-9.\-^=]{0,14}$/.test(x));if(!add.length)return;const base=wl||D.rows.map(r=>r.ticker);save([...new Set([...base,...add])]);$('wt').value=''});
+$('wl').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;const base=wl||D.rows.map(r=>r.ticker);save(base.filter(x=>x!==b.dataset.t))});
+}
+</script>
+</body>
+</html>

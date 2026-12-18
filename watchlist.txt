@@ -1,0 +1,3 @@
+# Fallback watchlist, used only if no Google Sheet is configured (variable WATCHLIST_CSV_URL)
+JNJ, PEP, KO, PG, MSFT, ABBV, TXN, O, JPM, ADP, HD, MCD, V, CAT, LOW, CB
+NESN.SW, RO.SW, NOVN.SW, ULVR.L, NOVO-B.CO, SAP.DE

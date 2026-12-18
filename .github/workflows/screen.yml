@@ -1,0 +1,52 @@
+name: Daily dividend screen
+
+on:
+  schedule:
+    - cron: "47 5 * * *"   # 06:47 Zurich in winter, 07:47 in summer
+  workflow_dispatch: {}     # "Run workflow" button on GitHub = manual refresh
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Read watchlist
+        env:
+          WATCHLIST_CSV_URL: ${{ vars.WATCHLIST_CSV_URL }}
+          WATCHLIST_EDIT_URL: ${{ vars.WATCHLIST_EDIT_URL }}
+        run: python get_watchlist.py > tickers.txt && cat tickers.txt | tr '\n' ' '
+      - name: Screen
+        env:
+          SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT || 'DividendScreener/1.0 research admin@example.com' }}
+        run: python div_screener.py -f tickers.txt --momentum -o out
+      - name: Build page
+        env:
+          WATCHLIST_EDIT_URL: ${{ vars.WATCHLIST_EDIT_URL }}
+        run: |
+          mkdir -p site
+          python web/build_site.py out/dividend_screen_*.json site
+          cp out/dividend_screen_*.md site/latest.md
+          cp out/dividend_screen_*.csv site/latest.csv
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,94 @@
+{
+ "_readme": "Hand-entered figures from official company reports (rule R3 Level 1/2). Amounts in reporting currency, units (not millions). TTM = last annual + latest half-year - prior half-year. Update after each annual/half-year report.",
+ "NESN.SW": {
+  "aliases": [
+   "NESN.SW",
+   "NSRGY"
+  ],
+  "currency": "CHF",
+  "period_end": "2026-06-30",
+  "ttm_method": "FY2025 + H1 2026 - H1 2025",
+  "ocf": 16373000000.0,
+  "capex": 3855000000.0,
+  "divpaid": 7976000000.0,
+  "buyback": 127000000.0,
+  "issuance": 0,
+  "netincome": 7440000000.0,
+  "debt": 62845000000.0,
+  "debt_note": "current + non-current financial debt; lease liabilities are included (FS 2025 note 8.2)",
+  "cash": 3551000000.0,
+  "assets": 128384000000.0,
+  "equity": 29230000000.0,
+  "dps": {
+   "2010": 1.85,
+   "2011": 1.95,
+   "2012": 2.05,
+   "2013": 2.15,
+   "2014": 2.2,
+   "2015": 2.25,
+   "2016": 2.3,
+   "2017": 2.35,
+   "2018": 2.45,
+   "2019": 2.7,
+   "2020": 2.75,
+   "2021": 2.8,
+   "2022": 2.95,
+   "2023": 3.0,
+   "2024": 3.05,
+   "2025": 3.1
+  },
+  "sources": [
+   "https://www.nestle.com/sites/default/files/2026-07/half-year-report-2026-en.pdf",
+   "https://www.nestle.com/sites/default/files/2026-02/financial-statements-2025-en.pdf",
+   "https://www.nestle.com/investors/individual-shareholders/dividends"
+  ],
+  "consecutive_raises": 30
+ },
+ "RO.SW": {
+  "aliases": [
+   "RO.SW",
+   "ROG.SW",
+   "RHHBY"
+  ],
+  "currency": "CHF",
+  "period_end": "2026-06-30",
+  "ttm_method": "FY2025 + H1 2026 - H1 2025",
+  "ocf": 19387000000.0,
+  "capex": 3638000000.0,
+  "divpaid": 8715000000.0,
+  "buyback": 0,
+  "issuance": 0,
+  "netincome": 12341000000.0,
+  "debt": 33308000000.0,
+  "debt_note": "long-term 25,222m + short-term 6,583m debt + lease liabilities 1,503m (leases are outside Roche's 'Debt', added per D2)",
+  "cash": 5448000000.0,
+  "assets": 98201000000.0,
+  "equity": 32693000000.0,
+  "dps": {
+   "2018": 8.7,
+   "2019": 9.0,
+   "2020": 9.1,
+   "2021": 9.3,
+   "2022": 9.5,
+   "2023": 9.6,
+   "2024": 9.7,
+   "2025": 9.8
+  },
+  "consecutive_raises": 39,
+  "sources": [
+   "https://assets.roche.com/f/176343/x/8a0b362d66/hy26e.pdf",
+   "https://assets.roche.com/f/176343/x/1cd2c3b1a2/appendix-tables-fy-2025.pdf",
+   "https://assets.roche.com/f/176343/x/fca190f63e/fb25e.pdf",
+   "https://assets.roche.com/f/176343/x/3b1fb647e2/fb23e.pdf"
+  ]
+ },
+ "_special_dividends": {
+  "_readme": "Special dividends per share to remove from a filing's DPS series (rule D8), by year of the fiscal period in which they were paid.",
+  "SAP.DE": {
+   "2022": 0.5
+  },
+  "SAP": {
+   "2022": 0.5
+  }
+ }
+}
