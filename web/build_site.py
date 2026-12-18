@@ -11,6 +11,9 @@ src = sorted(glob.glob(sys.argv[1]))[-1]
 out_dir = sys.argv[2] if len(sys.argv) > 2 else here
 data = json.load(open(src, encoding="utf-8"))
 edit = os.environ.get("WATCHLIST_EDIT_URL", "").strip()
+_fn = os.path.join(here, "..", "watchlist_url.txt")
+if not edit and os.environ.get("GITHUB_ACTIONS") and os.path.exists(_fn):
+    edit = open(_fn, encoding="utf-8").read().strip()
 if edit.startswith("https://"):
     data["sheet_url"] = edit
     data["hosted"] = "github"

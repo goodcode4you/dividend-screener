@@ -23,6 +23,9 @@ def from_text(text):
 def main():
     url = os.environ.get("WATCHLIST_CSV_URL", "").strip()
     edit = os.environ.get("WATCHLIST_EDIT_URL", "").strip()
+    fn = os.path.join(os.path.dirname(os.path.abspath(__file__)), "watchlist_url.txt")
+    if not edit and os.path.exists(fn):
+        edit = open(fn, encoding="utf-8").read().strip()
     m = re.search(r"/spreadsheets/d/([A-Za-z0-9_-]+)", edit)
     if not url and m:  # a sheet shared as "anyone with the link" can be read as CSV
         gid = re.search(r"[#&?]gid=(\d+)", edit)

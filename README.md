@@ -6,9 +6,9 @@ das Ergebnis als Webseite (GitHub Pages). Die Watchlist ist ein Google Sheet, da
 ## Einrichten (einmalig)
 1. **Google Sheet** anlegen: in Spalte A ein Ticker pro Zeile (Yahoo-Schreibweise, z.B. `KO`, `NESN.SW`, `ULVR.L`).
    „Teilen“ → Allgemeiner Zugriff: „Jeder mit dem Link“ → Rolle „Bearbeiter“. Link kopieren.
-2. Im Repo: **Settings → Secrets and variables → Actions → Variables → New repository variable**
-   - `WATCHLIST_EDIT_URL` = der Link des Google Sheets
-   - optional `SEC_USER_AGENT` = z.B. `Vorname Nachname email@domain.ch` (die SEC bittet um einen Kontakt; ohne gilt ein neutraler Standard)
+2. Den Link des Sheets in die Datei `watchlist_url.txt` schreiben (oder als Variable `WATCHLIST_EDIT_URL` unter
+   Settings → Secrets and variables → Actions → Variables setzen).
+   - optional als Variable `SEC_USER_AGENT` = z.B. `Vorname Nachname email@domain.ch` (die SEC bittet um einen Kontakt; ohne gilt ein neutraler Standard)
 3. **Settings → Pages → Build and deployment → Source: „GitHub Actions“.**
    GitHub Pages braucht bei Gratis-Konten ein öffentliches Repo (Settings → General → Danger Zone → Change visibility)
    oder GitHub Pro.
